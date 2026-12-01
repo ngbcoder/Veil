@@ -228,6 +228,15 @@ Fix Java compile errors package by package (common).
 ## Phase 6 - Resources and Metadata
 - [ ] Update pack.mcmeta and resource formats if changed
 - [ ] Shader and asset path updates
+- [ ] SDL: replace GLFW input constants with InputConstants; notify TextInputManager on focus changes
+- [ ] Item components: migrate fuel/composting/brewing to DataComponents (COOKING_FUEL, COMPOSTABLE, BREWING_FUEL)
+- [ ] Block transformers: migrate Strippable/Tillable/Flattenable registries to BlockTransformerHelper + JSON
+- [ ] Dynamic registries: migrate reloadable registries to DynamicRegistries.registerReloadable
+- [ ] Configured features -> new Feature interface (worldgen/feature folder); placement modifier renames
+- [ ] Surface rules -> material rules (worldgen/material_rule); material conditions
+- [ ] Number providers split into float/int providers; inlined -> registered providers
+- [ ] Block state providers registered (worldgen/block_state_provider)
+- [ ] Remove Block Codecs / block_type registry usage
 - [ ] Commit and push Phase 6
 
 ## Phase 7 - Runtime Testing
