@@ -54,8 +54,8 @@ repositories {
 }
 
 dependencies {
-    jarJar(api(additionalRuntimeClasspath("gg.moonflower:molang-compiler:$molang_compiler_version")))
-    jarJar(api(additionalRuntimeClasspath("io.github.ocelot:glsl-processor:${glsl_processor_version}")))
+    jarJar(api("gg.moonflower:molang-compiler:$molang_compiler_version"))
+    jarJar(api("io.github.ocelot:glsl-processor:${glsl_processor_version}"))
 
     // imguimc not yet available for 26.3
     // compileOnly "foundry.imguimc:imguimc-neoforge-${minecraft_version}:$imguimc_version"

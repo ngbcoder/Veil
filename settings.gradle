@@ -35,5 +35,6 @@ plugins {
 
 rootProject.name = 'Veil'
 include("common")
-include("fabric")
+// Fabric temporarily disabled: Loom doesn't support MC 26.3 mappings yet
+// include("fabric")
 include("neoforge")
