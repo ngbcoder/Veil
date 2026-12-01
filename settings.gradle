@@ -12,6 +12,7 @@ pluginManagement {
             filter {
                 includeGroup('net.fabricmc')
                 includeGroup('net.fabricmc.unpick')
+                includeGroup('net.fabricmc.fabric-loom')
                 includeGroup('net.fabricmc.fabric-loom-remap')
             }
         }
@@ -35,6 +36,5 @@ plugins {
 
 rootProject.name = 'Veil'
 include("common")
-// Fabric disabled: Loom cannot resolve 26.3 mappings (unobfuscated; needs newer Loom)
-// include("fabric")
+include("fabric")
 include("neoforge")
