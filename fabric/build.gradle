@@ -28,7 +28,8 @@ dependencies {
     minecraft "com.mojang:minecraft:${minecraft_version}"
     mappings loom.layered {
         officialMojangMappings()
-        parchment("org.parchmentmc.data:parchment-${parchment_minecraft}:${parchment_version}@zip")
+        // parchment not available for 26.3
+        // parchment("org.parchmentmc.data:parchment-${parchment_minecraft}:${parchment_version}@zip")
     }
 
     modImplementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
@@ -44,10 +45,11 @@ dependencies {
     implementation 'org.jetbrains:annotations:24.0.1'
 
     modCompileOnly "net.caffeinemc:sodium-fabric:${sodium_version}"
-    modCompileOnly "maven.modrinth:iris:1.8.8+1.21.1-fabric"
-    modCompileOnly "maven.modrinth:replaymod:1.21-2.6.20"
-    modCompileOnly "maven.modrinth:flashback:0.32.0"
-    modCompileOnly "maven.modrinth:cameratweaks:1.7.0-1.21.1"
+    // iris/replaymod/flashback/cameratweaks not yet available for 26.3
+    // modCompileOnly "maven.modrinth:iris:1.8.8+1.21.1-fabric"
+    // modCompileOnly "maven.modrinth:replaymod:1.21-2.6.20"
+    // modCompileOnly "maven.modrinth:flashback:0.32.0"
+    // modCompileOnly "maven.modrinth:cameratweaks:1.7.0-1.21.1"
 //    modCompileOnly "maven.modrinth:yacl:3.6.3+1.21.1-fabric"
 
 //    modRuntimeOnly "maven.modrinth:modmenu:11.0.3"
@@ -63,5 +65,6 @@ dependencies {
     include(api("gg.moonflower:molang-compiler:${molang_compiler_version}"))
     include(api("io.github.ocelot:glsl-processor:${glsl_processor_version}"))
 
-    modCompileOnly "foundry.imguimc:imguimc-fabric-${minecraft_version}:$imguimc_version"
+    // imguimc not yet available for 26.3
+    // modCompileOnly "foundry.imguimc:imguimc-fabric-${minecraft_version}:$imguimc_version"
 }
