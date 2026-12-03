@@ -3,15 +3,15 @@
 Tracking todo for porting Veil from MC 1.21.1 to MC 26.3. Update checkboxes as work completes. Commit and push after each milestone group.
 
 ## Phase 0 - Environment and Build Setup
-- [ ] Confirm target MC version string (26.3) and required Java toolchain version
-- [ ] Update gradle.properties: minecraft_version, minecraft_version_range, neo_form_version, parchment_minecraft, parchment_version, fabric_version, fabric_loader_version, neoforge_version, sodium_version, imguimc_version, lwjgl_version
-- [ ] Update root build.gradle plugin versions (fabric-loom-remap, moddev, mod-publish)
-- [ ] Update common/build.gradle (neoForm, parchment, mixinextras, imguimc coords)
-- [ ] Update fabric/build.gradle (fabric api modules, sodium/iris/replaymod coords)
-- [ ] Update neoforge/build.gradle (neoforge version, forgified-fabric-api, sodium/iris coords)
-- [ ] Resolve/refresh Gradle wrapper if needed
-- [ ] First successful compile of common module (downloads artifacts)
-- [ ] Commit and push Phase 0
+- [x] Confirm target MC version string (26.3) and required Java toolchain version
+- [x] Update gradle.properties: minecraft_version, minecraft_version_range, neo_form_version, parchment_minecraft, parchment_version, fabric_version, fabric_loader_version, neoforge_version, sodium_version, imguimc_version, lwjgl_version
+- [x] Update root build.gradle plugin versions (fabric-loom-remap, moddev, mod-publish)
+- [x] Update common/build.gradle (neoForm, parchment, mixinextras, imguimc coords)
+- [x] Update fabric/build.gradle (fabric api modules, sodium/iris/replaymod coords)
+- [x] Update neoforge/build.gradle (neoforge version, forgified-fabric-api, sodium/iris coords)
+- [x] Resolve/refresh Gradle wrapper if needed
+- [x] First successful compile of common module (downloads artifacts)
+- [x] Commit and push Phase 0
 
 ## Phase 1 - Common Module Compile Fixes
 Fix Java compile errors package by package (common).
