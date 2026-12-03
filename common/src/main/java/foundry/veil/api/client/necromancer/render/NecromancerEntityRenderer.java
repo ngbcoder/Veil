@@ -11,7 +11,8 @@ import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 
 import java.util.List;
@@ -22,7 +23,7 @@ import java.util.List;
  * @param <P> The entity to render
  * @param <S> The skeleton for the entity
  */
-public abstract class NecromancerEntityRenderer<P extends Entity & SkeletonParent<P, S>, S extends Skeleton> extends EntityRenderer<P> {
+public abstract class NecromancerEntityRenderer<P extends Entity & SkeletonParent<P, S>, S extends Skeleton> extends EntityRenderer<P, EntityRenderState> {
 
     private final List<NecromancerEntityRenderLayer<P, S>> layers;
 
@@ -100,7 +101,12 @@ public abstract class NecromancerEntityRenderer<P extends Entity & SkeletonParen
     }
 
     @Override
-    public ResourceLocation getTextureLocation(P entity) {
+    public EntityRenderState createRenderState() {
+        return new EntityRenderState();
+    }
+
+    @Override
+    public Identifier getTextureLocation(P entity) {
         throw new UnsupportedOperationException();
     }
 }

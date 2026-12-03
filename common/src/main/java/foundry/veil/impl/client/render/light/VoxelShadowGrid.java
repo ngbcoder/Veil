@@ -133,7 +133,7 @@ public final class VoxelShadowGrid {
     }
 
     public static void clearLevel() {
-        RenderSystem.assertOnRenderThreadOrInit();
+        RenderSystem.assertOnRenderThread();
 
         gridDimension = null;
         if (gridBuffer != null) {
@@ -152,7 +152,7 @@ public final class VoxelShadowGrid {
     }
 
     public static void close() {
-        RenderSystem.assertOnRenderThreadOrInit();
+        RenderSystem.assertOnRenderThread();
         clearLevel();
         if (pboId != 0) {
             glDeleteBuffers(pboId);

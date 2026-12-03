@@ -8,7 +8,7 @@ import foundry.veil.api.resource.VeilEditorEnvironment;
 import foundry.veil.api.resource.VeilResource;
 import foundry.veil.api.resource.VeilResourceInfo;
 import foundry.veil.api.resource.VeilResourceManager;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
 import org.apache.commons.io.IOUtils;
 import org.jetbrains.annotations.Nullable;
@@ -105,7 +105,7 @@ public interface ResourceFileEditor<T extends VeilResource<?>> extends Closeable
             } catch (Exception e) {
                 Veil.LOGGER.error("Failed to write resource: {}", info.location(), e);
             }
-        }, Util.ioPool()).thenRunAsync(() -> {
+        }, Util.backgroundExecutor()).thenRunAsync(() -> {
             try {
                 resource.hotReload(resourceManager);
             } catch (IOException e) {

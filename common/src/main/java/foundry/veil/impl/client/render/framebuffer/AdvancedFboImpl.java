@@ -3,7 +3,7 @@ package foundry.veil.impl.client.render.framebuffer;
 import com.google.common.base.Suppliers;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
-import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.renderpearl.backend.opengl.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import foundry.veil.api.client.render.VeilRenderBridge;
 import foundry.veil.api.client.render.VeilRenderSystem;
@@ -260,7 +260,7 @@ public abstract class AdvancedFboImpl implements AdvancedFbo {
 
         @Override
         public void clear(boolean clearError) {
-            RenderSystem.assertOnRenderThreadOrInit();
+            RenderSystem.assertOnRenderThread();
             this.fbo.clear(this.clearChannels[0], this.clearChannels[1], this.clearChannels[2], this.clearChannels[3], this.fbo.getClearMask());
         }
 

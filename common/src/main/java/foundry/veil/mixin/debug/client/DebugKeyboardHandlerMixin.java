@@ -35,11 +35,11 @@ public abstract class DebugKeyboardHandlerMixin {
     public void printChunkDebugKeys(int key, CallbackInfoReturnable<Boolean> cir) {
         if (key == GLFW_KEY_Q) {
             ChatComponent $$3 = this.minecraft.gui.getChat();
-            $$3.addMessage(Component.literal("F3 + E = Show VisGraph Path"));
-            $$3.addMessage(Component.literal("F3 + U = Capture View Frustum"));
-            $$3.addMessage(Component.literal("F3 + Shift + U = Kill Captured View Frustum"));
-            $$3.addMessage(Component.literal("F3 + V = Show VisGraph Visibility"));
-            $$3.addMessage(Component.literal("F3 + W = Show Wireframe"));
+            $$3.addClientSystemMessage(Component.literal("F3 + E = Show VisGraph Path"));
+            $$3.addClientSystemMessage(Component.literal("F3 + U = Capture View Frustum"));
+            $$3.addClientSystemMessage(Component.literal("F3 + Shift + U = Kill Captured View Frustum"));
+            $$3.addClientSystemMessage(Component.literal("F3 + V = Show VisGraph Visibility"));
+            $$3.addClientSystemMessage(Component.literal("F3 + W = Show Wireframe"));
         }
     }
 }

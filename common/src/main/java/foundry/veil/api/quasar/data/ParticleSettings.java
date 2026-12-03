@@ -4,8 +4,8 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import foundry.veil.api.util.CodecUtil;
 import net.minecraft.core.Holder;
-import net.minecraft.resources.RegistryFileCodec;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.core.registries.codec.RegistryFileCodec;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
@@ -45,7 +45,7 @@ public record ParticleSettings(float particleSpeed,
             Codec.BOOL.optionalFieldOf("random_size", false).forGetter(ParticleSettings::randomSize),
             Codec.BOOL.optionalFieldOf("random_lifetime", false).forGetter(ParticleSettings::randomLifetime)
     ).apply(instance, ParticleSettings::new));
-    public static final Codec<Holder<ParticleSettings>> CODEC = RegistryFileCodec.create(QuasarParticles.PARTICLE_SETTINGS, DIRECT_CODEC);
+    public static final Codec<Holder<ParticleSettings>> CODEC = RegistryFileCodec.create(QuasarParticles.PARTICLE_SETTINGS, DIRECT_CODEC, false);
 
     @ApiStatus.Internal
     public ParticleSettings {
@@ -78,7 +78,7 @@ public record ParticleSettings(float particleSpeed,
         return this.initialDirection(random).mul(this.particleSpeed(random), new Vector3f());
     }
 
-    public @Nullable ResourceLocation getRegistryId() {
+    public @Nullable Identifier getRegistryId() {
         return QuasarParticles.registryAccess().registry(QuasarParticles.PARTICLE_SETTINGS).map(registry -> registry.getKey(this)).orElse(null);
     }
 }

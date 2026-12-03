@@ -68,7 +68,7 @@ public class AdvancedFboTextureAttachment extends AbstractTexture implements Adv
 
     @Override
     public void setFilter(boolean blur, boolean mipmap) {
-        RenderSystem.assertOnRenderThreadOrInit();
+        RenderSystem.assertOnRenderThread();
         this.blur = blur;
         this.mipmap = mipmap;
         int minFilter;
@@ -139,7 +139,7 @@ public class AdvancedFboTextureAttachment extends AbstractTexture implements Adv
 
     @Override
     public int getId() {
-        RenderSystem.assertOnRenderThreadOrInit();
+        RenderSystem.assertOnRenderThread();
         if (this.id == -1) {
             this.id = VeilRenderSystem.createTextures(GL_TEXTURE_2D);
         }

@@ -1,9 +1,10 @@
 package foundry.veil.api.client.property.properties;
 
-import com.mojang.blaze3d.shaders.Uniform;
 import foundry.veil.api.client.property.ImmutableProperty;
 import foundry.veil.api.client.property.Property;
 import foundry.veil.api.client.registry.PropertyRegistry;
+import foundry.veil.api.client.render.shader.program.ShaderProgram;
+import foundry.veil.api.client.render.shader.uniform.ShaderUniform;
 import foundry.veil.api.flare.data.effect.FlareMaterial;
 import foundry.veil.api.flare.modifier.PropertyModifier;
 import gg.moonflower.molangcompiler.api.MolangExpression;
@@ -30,8 +31,8 @@ public class RandomFloatProperty extends Property<Float> {
     }
 
     @Override
-    public void applyValue(String name, ShaderInstance shader) {
-        Uniform uniform = shader.getUniform(name);
+    public void applyValue(String name, ShaderProgram shader) {
+        ShaderUniform uniform = shader.getUniform(name);
         if (uniform != null) {
             uniform.set(this.randomSource.nextFloat());
         }

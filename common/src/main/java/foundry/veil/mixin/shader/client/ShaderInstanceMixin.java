@@ -2,7 +2,7 @@ package foundry.veil.mixin.shader.client;
 
 import com.mojang.blaze3d.shaders.Program;
 import com.mojang.blaze3d.shaders.Shader;
-import com.mojang.blaze3d.shaders.Uniform;
+import com.mojang.renderpearl.backend.opengl.Uniform;
 import foundry.veil.Veil;
 import foundry.veil.api.client.render.shader.program.ShaderUniformCache;
 import foundry.veil.impl.client.render.shader.processor.VanillaShaderProcessor;
@@ -29,7 +29,7 @@ import java.util.Map;
 import static org.lwjgl.opengl.GL20C.*;
 
 @Mixin(value = ShaderInstance.class, priority = 800)
-public abstract class ShaderInstanceMixin implements Shader {
+public abstract class ShaderInstanceMixin {
 
     @Shadow
     @Final

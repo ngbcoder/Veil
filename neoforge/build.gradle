@@ -30,9 +30,9 @@ neoForge {
             client()
             gameDirectory = file('runs/client')
         }
-        data {
-            data()
-        }
+        // data {
+        //     data()
+        // }
         server {
             server()
             gameDirectory = file('runs/server')

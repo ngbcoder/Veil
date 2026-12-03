@@ -2,7 +2,6 @@ package foundry.veil.api.client.render.shader.uniform;
 
 import foundry.veil.api.client.render.VeilRenderSystem;
 import foundry.veil.api.client.render.shader.program.ShaderUniformCache;
-import net.minecraft.client.renderer.ShaderInstance;
 import org.joml.*;
 
 import java.nio.ByteBuffer;
@@ -288,12 +287,13 @@ public interface ShaderUniform extends ShaderUniformAccess {
                 if (VeilRenderSystem.separateShaderObjectsSupported()) {
                     glProgramUniform1iv(program, location, buffer.asIntBuffer());
                 } else {
-                    if (program != ShaderInstance.lastProgramId) {
+                    int previousProgram = org.lwjgl.opengl.GL11C.glGetInteger(org.lwjgl.opengl.GL20C.GL_CURRENT_PROGRAM);
+                    if (program != previousProgram) {
                         glUseProgram(program);
                     }
                     glUniform1iv(location, buffer.asIntBuffer());
-                    if (program != ShaderInstance.lastProgramId) {
-                        glUseProgram(ShaderInstance.lastProgramId);
+                    if (program != previousProgram) {
+                        glUseProgram(previousProgram);
                     }
                 }
             }
@@ -304,12 +304,13 @@ public interface ShaderUniform extends ShaderUniformAccess {
                 if (VeilRenderSystem.separateShaderObjectsSupported()) {
                     glProgramUniform1fv(program, location, buffer.asFloatBuffer());
                 } else {
-                    if (program != ShaderInstance.lastProgramId) {
+                    int previousProgram = org.lwjgl.opengl.GL11C.glGetInteger(org.lwjgl.opengl.GL20C.GL_CURRENT_PROGRAM);
+                    if (program != previousProgram) {
                         glUseProgram(program);
                     }
                     glUniform1fv(location, buffer.asFloatBuffer());
-                    if (program != ShaderInstance.lastProgramId) {
-                        glUseProgram(ShaderInstance.lastProgramId);
+                    if (program != previousProgram) {
+                        glUseProgram(previousProgram);
                     }
                 }
             }
@@ -320,12 +321,13 @@ public interface ShaderUniform extends ShaderUniformAccess {
                 if (VeilRenderSystem.separateShaderObjectsSupported()) {
                     glProgramUniform2fv(program, location, buffer.asFloatBuffer());
                 } else {
-                    if (program != ShaderInstance.lastProgramId) {
+                    int previousProgram = org.lwjgl.opengl.GL11C.glGetInteger(org.lwjgl.opengl.GL20C.GL_CURRENT_PROGRAM);
+                    if (program != previousProgram) {
                         glUseProgram(program);
                     }
                     glUniform2fv(location, buffer.asFloatBuffer());
-                    if (program != ShaderInstance.lastProgramId) {
-                        glUseProgram(ShaderInstance.lastProgramId);
+                    if (program != previousProgram) {
+                        glUseProgram(previousProgram);
                     }
                 }
             }
@@ -336,12 +338,13 @@ public interface ShaderUniform extends ShaderUniformAccess {
                 if (VeilRenderSystem.separateShaderObjectsSupported()) {
                     glProgramUniform3fv(program, location, buffer.asFloatBuffer());
                 } else {
-                    if (program != ShaderInstance.lastProgramId) {
+                    int previousProgram = org.lwjgl.opengl.GL11C.glGetInteger(org.lwjgl.opengl.GL20C.GL_CURRENT_PROGRAM);
+                    if (program != previousProgram) {
                         glUseProgram(program);
                     }
                     glUniform3fv(location, buffer.asFloatBuffer());
-                    if (program != ShaderInstance.lastProgramId) {
-                        glUseProgram(ShaderInstance.lastProgramId);
+                    if (program != previousProgram) {
+                        glUseProgram(previousProgram);
                     }
                 }
             }
@@ -352,12 +355,13 @@ public interface ShaderUniform extends ShaderUniformAccess {
                 if (VeilRenderSystem.separateShaderObjectsSupported()) {
                     glProgramUniform4fv(program, location, buffer.asFloatBuffer());
                 } else {
-                    if (program != ShaderInstance.lastProgramId) {
+                    int previousProgram = org.lwjgl.opengl.GL11C.glGetInteger(org.lwjgl.opengl.GL20C.GL_CURRENT_PROGRAM);
+                    if (program != previousProgram) {
                         glUseProgram(program);
                     }
                     glUniform4fv(location, buffer.asFloatBuffer());
-                    if (program != ShaderInstance.lastProgramId) {
-                        glUseProgram(ShaderInstance.lastProgramId);
+                    if (program != previousProgram) {
+                        glUseProgram(previousProgram);
                     }
                 }
             }
@@ -368,12 +372,13 @@ public interface ShaderUniform extends ShaderUniformAccess {
                 if (VeilRenderSystem.separateShaderObjectsSupported()) {
                     glProgramUniform1iv(program, location, buffer.asIntBuffer());
                 } else {
-                    if (program != ShaderInstance.lastProgramId) {
+                    int previousProgram = org.lwjgl.opengl.GL11C.glGetInteger(org.lwjgl.opengl.GL20C.GL_CURRENT_PROGRAM);
+                    if (program != previousProgram) {
                         glUseProgram(program);
                     }
                     glUniform1iv(location, buffer.asIntBuffer());
-                    if (program != ShaderInstance.lastProgramId) {
-                        glUseProgram(ShaderInstance.lastProgramId);
+                    if (program != previousProgram) {
+                        glUseProgram(previousProgram);
                     }
                 }
             }
@@ -384,12 +389,13 @@ public interface ShaderUniform extends ShaderUniformAccess {
                 if (VeilRenderSystem.separateShaderObjectsSupported()) {
                     glProgramUniform2iv(program, location, buffer.asIntBuffer());
                 } else {
-                    if (program != ShaderInstance.lastProgramId) {
+                    int previousProgram = org.lwjgl.opengl.GL11C.glGetInteger(org.lwjgl.opengl.GL20C.GL_CURRENT_PROGRAM);
+                    if (program != previousProgram) {
                         glUseProgram(program);
                     }
                     glUniform2iv(location, buffer.asIntBuffer());
-                    if (program != ShaderInstance.lastProgramId) {
-                        glUseProgram(ShaderInstance.lastProgramId);
+                    if (program != previousProgram) {
+                        glUseProgram(previousProgram);
                     }
                 }
             }
@@ -400,12 +406,13 @@ public interface ShaderUniform extends ShaderUniformAccess {
                 if (VeilRenderSystem.separateShaderObjectsSupported()) {
                     glProgramUniform3iv(program, location, buffer.asIntBuffer());
                 } else {
-                    if (program != ShaderInstance.lastProgramId) {
+                    int previousProgram = org.lwjgl.opengl.GL11C.glGetInteger(org.lwjgl.opengl.GL20C.GL_CURRENT_PROGRAM);
+                    if (program != previousProgram) {
                         glUseProgram(program);
                     }
                     glUniform3iv(location, buffer.asIntBuffer());
-                    if (program != ShaderInstance.lastProgramId) {
-                        glUseProgram(ShaderInstance.lastProgramId);
+                    if (program != previousProgram) {
+                        glUseProgram(previousProgram);
                     }
                 }
             }
@@ -416,12 +423,13 @@ public interface ShaderUniform extends ShaderUniformAccess {
                 if (VeilRenderSystem.separateShaderObjectsSupported()) {
                     glProgramUniform4iv(program, location, buffer.asIntBuffer());
                 } else {
-                    if (program != ShaderInstance.lastProgramId) {
+                    int previousProgram = org.lwjgl.opengl.GL11C.glGetInteger(org.lwjgl.opengl.GL20C.GL_CURRENT_PROGRAM);
+                    if (program != previousProgram) {
                         glUseProgram(program);
                     }
                     glUniform4iv(location, buffer.asIntBuffer());
-                    if (program != ShaderInstance.lastProgramId) {
-                        glUseProgram(ShaderInstance.lastProgramId);
+                    if (program != previousProgram) {
+                        glUseProgram(previousProgram);
                     }
                 }
             }
@@ -432,12 +440,13 @@ public interface ShaderUniform extends ShaderUniformAccess {
                 if (VeilRenderSystem.separateShaderObjectsSupported()) {
                     glProgramUniform1uiv(program, location, buffer.asIntBuffer());
                 } else {
-                    if (program != ShaderInstance.lastProgramId) {
+                    int previousProgram = org.lwjgl.opengl.GL11C.glGetInteger(org.lwjgl.opengl.GL20C.GL_CURRENT_PROGRAM);
+                    if (program != previousProgram) {
                         glUseProgram(program);
                     }
                     glUniform1uiv(location, buffer.asIntBuffer());
-                    if (program != ShaderInstance.lastProgramId) {
-                        glUseProgram(ShaderInstance.lastProgramId);
+                    if (program != previousProgram) {
+                        glUseProgram(previousProgram);
                     }
                 }
             }
@@ -448,12 +457,13 @@ public interface ShaderUniform extends ShaderUniformAccess {
                 if (VeilRenderSystem.separateShaderObjectsSupported()) {
                     glProgramUniform2uiv(program, location, buffer.asIntBuffer());
                 } else {
-                    if (program != ShaderInstance.lastProgramId) {
+                    int previousProgram = org.lwjgl.opengl.GL11C.glGetInteger(org.lwjgl.opengl.GL20C.GL_CURRENT_PROGRAM);
+                    if (program != previousProgram) {
                         glUseProgram(program);
                     }
                     glUniform2uiv(location, buffer.asIntBuffer());
-                    if (program != ShaderInstance.lastProgramId) {
-                        glUseProgram(ShaderInstance.lastProgramId);
+                    if (program != previousProgram) {
+                        glUseProgram(previousProgram);
                     }
                 }
             }
@@ -464,12 +474,13 @@ public interface ShaderUniform extends ShaderUniformAccess {
                 if (VeilRenderSystem.separateShaderObjectsSupported()) {
                     glProgramUniform3uiv(program, location, buffer.asIntBuffer());
                 } else {
-                    if (program != ShaderInstance.lastProgramId) {
+                    int previousProgram = org.lwjgl.opengl.GL11C.glGetInteger(org.lwjgl.opengl.GL20C.GL_CURRENT_PROGRAM);
+                    if (program != previousProgram) {
                         glUseProgram(program);
                     }
                     glUniform3uiv(location, buffer.asIntBuffer());
-                    if (program != ShaderInstance.lastProgramId) {
-                        glUseProgram(ShaderInstance.lastProgramId);
+                    if (program != previousProgram) {
+                        glUseProgram(previousProgram);
                     }
                 }
             }
@@ -480,12 +491,13 @@ public interface ShaderUniform extends ShaderUniformAccess {
                 if (VeilRenderSystem.separateShaderObjectsSupported()) {
                     glProgramUniform4uiv(program, location, buffer.asIntBuffer());
                 } else {
-                    if (program != ShaderInstance.lastProgramId) {
+                    int previousProgram = org.lwjgl.opengl.GL11C.glGetInteger(org.lwjgl.opengl.GL20C.GL_CURRENT_PROGRAM);
+                    if (program != previousProgram) {
                         glUseProgram(program);
                     }
                     glUniform4uiv(location, buffer.asIntBuffer());
-                    if (program != ShaderInstance.lastProgramId) {
-                        glUseProgram(ShaderInstance.lastProgramId);
+                    if (program != previousProgram) {
+                        glUseProgram(previousProgram);
                     }
                 }
             }
@@ -496,12 +508,13 @@ public interface ShaderUniform extends ShaderUniformAccess {
                 if (VeilRenderSystem.separateShaderObjectsSupported()) {
                     glProgramUniformMatrix2fv(program, location, transpose, buffer.asFloatBuffer());
                 } else {
-                    if (program != ShaderInstance.lastProgramId) {
+                    int previousProgram = org.lwjgl.opengl.GL11C.glGetInteger(org.lwjgl.opengl.GL20C.GL_CURRENT_PROGRAM);
+                    if (program != previousProgram) {
                         glUseProgram(program);
                     }
                     glUniformMatrix2fv(location, transpose, buffer.asFloatBuffer());
-                    if (program != ShaderInstance.lastProgramId) {
-                        glUseProgram(ShaderInstance.lastProgramId);
+                    if (program != previousProgram) {
+                        glUseProgram(previousProgram);
                     }
                 }
             }
@@ -512,12 +525,13 @@ public interface ShaderUniform extends ShaderUniformAccess {
                 if (VeilRenderSystem.separateShaderObjectsSupported()) {
                     glProgramUniformMatrix3fv(program, location, transpose, buffer.asFloatBuffer());
                 } else {
-                    if (program != ShaderInstance.lastProgramId) {
+                    int previousProgram = org.lwjgl.opengl.GL11C.glGetInteger(org.lwjgl.opengl.GL20C.GL_CURRENT_PROGRAM);
+                    if (program != previousProgram) {
                         glUseProgram(program);
                     }
                     glUniformMatrix3fv(location, transpose, buffer.asFloatBuffer());
-                    if (program != ShaderInstance.lastProgramId) {
-                        glUseProgram(ShaderInstance.lastProgramId);
+                    if (program != previousProgram) {
+                        glUseProgram(previousProgram);
                     }
                 }
             }
@@ -528,12 +542,13 @@ public interface ShaderUniform extends ShaderUniformAccess {
                 if (VeilRenderSystem.separateShaderObjectsSupported()) {
                     glProgramUniformMatrix4fv(program, location, transpose, buffer.asFloatBuffer());
                 } else {
-                    if (program != ShaderInstance.lastProgramId) {
+                    int previousProgram = org.lwjgl.opengl.GL11C.glGetInteger(org.lwjgl.opengl.GL20C.GL_CURRENT_PROGRAM);
+                    if (program != previousProgram) {
                         glUseProgram(program);
                     }
                     glUniformMatrix4fv(location, transpose, buffer.asFloatBuffer());
-                    if (program != ShaderInstance.lastProgramId) {
-                        glUseProgram(ShaderInstance.lastProgramId);
+                    if (program != previousProgram) {
+                        glUseProgram(previousProgram);
                     }
                 }
             }
@@ -544,12 +559,13 @@ public interface ShaderUniform extends ShaderUniformAccess {
                 if (VeilRenderSystem.separateShaderObjectsSupported()) {
                     glProgramUniformMatrix2x3fv(program, location, transpose, buffer.asFloatBuffer());
                 } else {
-                    if (program != ShaderInstance.lastProgramId) {
+                    int previousProgram = org.lwjgl.opengl.GL11C.glGetInteger(org.lwjgl.opengl.GL20C.GL_CURRENT_PROGRAM);
+                    if (program != previousProgram) {
                         glUseProgram(program);
                     }
                     glUniformMatrix2x3fv(location, transpose, buffer.asFloatBuffer());
-                    if (program != ShaderInstance.lastProgramId) {
-                        glUseProgram(ShaderInstance.lastProgramId);
+                    if (program != previousProgram) {
+                        glUseProgram(previousProgram);
                     }
                 }
             }
@@ -560,12 +576,13 @@ public interface ShaderUniform extends ShaderUniformAccess {
                 if (VeilRenderSystem.separateShaderObjectsSupported()) {
                     glProgramUniformMatrix3x2fv(program, location, transpose, buffer.asFloatBuffer());
                 } else {
-                    if (program != ShaderInstance.lastProgramId) {
+                    int previousProgram = org.lwjgl.opengl.GL11C.glGetInteger(org.lwjgl.opengl.GL20C.GL_CURRENT_PROGRAM);
+                    if (program != previousProgram) {
                         glUseProgram(program);
                     }
                     glUniformMatrix3x2fv(location, transpose, buffer.asFloatBuffer());
-                    if (program != ShaderInstance.lastProgramId) {
-                        glUseProgram(ShaderInstance.lastProgramId);
+                    if (program != previousProgram) {
+                        glUseProgram(previousProgram);
                     }
                 }
             }
@@ -576,12 +593,13 @@ public interface ShaderUniform extends ShaderUniformAccess {
                 if (VeilRenderSystem.separateShaderObjectsSupported()) {
                     glProgramUniformMatrix2x4fv(program, location, transpose, buffer.asFloatBuffer());
                 } else {
-                    if (program != ShaderInstance.lastProgramId) {
+                    int previousProgram = org.lwjgl.opengl.GL11C.glGetInteger(org.lwjgl.opengl.GL20C.GL_CURRENT_PROGRAM);
+                    if (program != previousProgram) {
                         glUseProgram(program);
                     }
                     glUniformMatrix2x4fv(location, transpose, buffer.asFloatBuffer());
-                    if (program != ShaderInstance.lastProgramId) {
-                        glUseProgram(ShaderInstance.lastProgramId);
+                    if (program != previousProgram) {
+                        glUseProgram(previousProgram);
                     }
                 }
             }
@@ -592,12 +610,13 @@ public interface ShaderUniform extends ShaderUniformAccess {
                 if (VeilRenderSystem.separateShaderObjectsSupported()) {
                     glProgramUniformMatrix4x2fv(program, location, transpose, buffer.asFloatBuffer());
                 } else {
-                    if (program != ShaderInstance.lastProgramId) {
+                    int previousProgram = org.lwjgl.opengl.GL11C.glGetInteger(org.lwjgl.opengl.GL20C.GL_CURRENT_PROGRAM);
+                    if (program != previousProgram) {
                         glUseProgram(program);
                     }
                     glUniformMatrix4x2fv(location, transpose, buffer.asFloatBuffer());
-                    if (program != ShaderInstance.lastProgramId) {
-                        glUseProgram(ShaderInstance.lastProgramId);
+                    if (program != previousProgram) {
+                        glUseProgram(previousProgram);
                     }
                 }
             }
@@ -608,12 +627,13 @@ public interface ShaderUniform extends ShaderUniformAccess {
                 if (VeilRenderSystem.separateShaderObjectsSupported()) {
                     glProgramUniformMatrix3x4fv(program, location, transpose, buffer.asFloatBuffer());
                 } else {
-                    if (program != ShaderInstance.lastProgramId) {
+                    int previousProgram = org.lwjgl.opengl.GL11C.glGetInteger(org.lwjgl.opengl.GL20C.GL_CURRENT_PROGRAM);
+                    if (program != previousProgram) {
                         glUseProgram(program);
                     }
                     glUniformMatrix3x4fv(location, transpose, buffer.asFloatBuffer());
-                    if (program != ShaderInstance.lastProgramId) {
-                        glUseProgram(ShaderInstance.lastProgramId);
+                    if (program != previousProgram) {
+                        glUseProgram(previousProgram);
                     }
                 }
             }
@@ -624,12 +644,13 @@ public interface ShaderUniform extends ShaderUniformAccess {
                 if (VeilRenderSystem.separateShaderObjectsSupported()) {
                     glProgramUniformMatrix4x3fv(program, location, transpose, buffer.asFloatBuffer());
                 } else {
-                    if (program != ShaderInstance.lastProgramId) {
+                    int previousProgram = org.lwjgl.opengl.GL11C.glGetInteger(org.lwjgl.opengl.GL20C.GL_CURRENT_PROGRAM);
+                    if (program != previousProgram) {
                         glUseProgram(program);
                     }
                     glUniformMatrix4x3fv(location, transpose, buffer.asFloatBuffer());
-                    if (program != ShaderInstance.lastProgramId) {
-                        glUseProgram(ShaderInstance.lastProgramId);
+                    if (program != previousProgram) {
+                        glUseProgram(previousProgram);
                     }
                 }
             }
@@ -644,12 +665,13 @@ public interface ShaderUniform extends ShaderUniformAccess {
                 if (VeilRenderSystem.separateShaderObjectsSupported()) {
                     glProgramUniform1dv(program, location, buffer.asDoubleBuffer());
                 } else {
-                    if (program != ShaderInstance.lastProgramId) {
+                    int previousProgram = org.lwjgl.opengl.GL11C.glGetInteger(org.lwjgl.opengl.GL20C.GL_CURRENT_PROGRAM);
+                    if (program != previousProgram) {
                         glUseProgram(program);
                     }
                     glUniform1dv(location, buffer.asDoubleBuffer());
-                    if (program != ShaderInstance.lastProgramId) {
-                        glUseProgram(ShaderInstance.lastProgramId);
+                    if (program != previousProgram) {
+                        glUseProgram(previousProgram);
                     }
                 }
             }
@@ -663,12 +685,13 @@ public interface ShaderUniform extends ShaderUniformAccess {
                 if (VeilRenderSystem.separateShaderObjectsSupported()) {
                     glProgramUniform2dv(program, location, buffer.asDoubleBuffer());
                 } else {
-                    if (program != ShaderInstance.lastProgramId) {
+                    int previousProgram = org.lwjgl.opengl.GL11C.glGetInteger(org.lwjgl.opengl.GL20C.GL_CURRENT_PROGRAM);
+                    if (program != previousProgram) {
                         glUseProgram(program);
                     }
                     glUniform2dv(location, buffer.asDoubleBuffer());
-                    if (program != ShaderInstance.lastProgramId) {
-                        glUseProgram(ShaderInstance.lastProgramId);
+                    if (program != previousProgram) {
+                        glUseProgram(previousProgram);
                     }
                 }
             }
@@ -682,12 +705,13 @@ public interface ShaderUniform extends ShaderUniformAccess {
                 if (VeilRenderSystem.separateShaderObjectsSupported()) {
                     glProgramUniform3dv(program, location, buffer.asDoubleBuffer());
                 } else {
-                    if (program != ShaderInstance.lastProgramId) {
+                    int previousProgram = org.lwjgl.opengl.GL11C.glGetInteger(org.lwjgl.opengl.GL20C.GL_CURRENT_PROGRAM);
+                    if (program != previousProgram) {
                         glUseProgram(program);
                     }
                     glUniform3dv(location, buffer.asDoubleBuffer());
-                    if (program != ShaderInstance.lastProgramId) {
-                        glUseProgram(ShaderInstance.lastProgramId);
+                    if (program != previousProgram) {
+                        glUseProgram(previousProgram);
                     }
                 }
             }
@@ -701,12 +725,13 @@ public interface ShaderUniform extends ShaderUniformAccess {
                 if (VeilRenderSystem.separateShaderObjectsSupported()) {
                     glProgramUniform4dv(program, location, buffer.asDoubleBuffer());
                 } else {
-                    if (program != ShaderInstance.lastProgramId) {
+                    int previousProgram = org.lwjgl.opengl.GL11C.glGetInteger(org.lwjgl.opengl.GL20C.GL_CURRENT_PROGRAM);
+                    if (program != previousProgram) {
                         glUseProgram(program);
                     }
                     glUniform4dv(location, buffer.asDoubleBuffer());
-                    if (program != ShaderInstance.lastProgramId) {
-                        glUseProgram(ShaderInstance.lastProgramId);
+                    if (program != previousProgram) {
+                        glUseProgram(previousProgram);
                     }
                 }
             }
@@ -720,12 +745,13 @@ public interface ShaderUniform extends ShaderUniformAccess {
                 if (VeilRenderSystem.separateShaderObjectsSupported()) {
                     glProgramUniform1i64vARB(program, location, buffer.asLongBuffer());
                 } else {
-                    if (program != ShaderInstance.lastProgramId) {
+                    int previousProgram = org.lwjgl.opengl.GL11C.glGetInteger(org.lwjgl.opengl.GL20C.GL_CURRENT_PROGRAM);
+                    if (program != previousProgram) {
                         glUseProgram(program);
                     }
                     glUniform1i64vARB(location, buffer.asLongBuffer());
-                    if (program != ShaderInstance.lastProgramId) {
-                        glUseProgram(ShaderInstance.lastProgramId);
+                    if (program != previousProgram) {
+                        glUseProgram(previousProgram);
                     }
                 }
             }
@@ -739,12 +765,13 @@ public interface ShaderUniform extends ShaderUniformAccess {
                 if (VeilRenderSystem.separateShaderObjectsSupported()) {
                     glProgramUniform2i64vARB(program, location, buffer.asLongBuffer());
                 } else {
-                    if (program != ShaderInstance.lastProgramId) {
+                    int previousProgram = org.lwjgl.opengl.GL11C.glGetInteger(org.lwjgl.opengl.GL20C.GL_CURRENT_PROGRAM);
+                    if (program != previousProgram) {
                         glUseProgram(program);
                     }
                     glUniform2i64vARB(location, buffer.asLongBuffer());
-                    if (program != ShaderInstance.lastProgramId) {
-                        glUseProgram(ShaderInstance.lastProgramId);
+                    if (program != previousProgram) {
+                        glUseProgram(previousProgram);
                     }
                 }
             }
@@ -758,12 +785,13 @@ public interface ShaderUniform extends ShaderUniformAccess {
                 if (VeilRenderSystem.separateShaderObjectsSupported()) {
                     glProgramUniform3i64vARB(program, location, buffer.asLongBuffer());
                 } else {
-                    if (program != ShaderInstance.lastProgramId) {
+                    int previousProgram = org.lwjgl.opengl.GL11C.glGetInteger(org.lwjgl.opengl.GL20C.GL_CURRENT_PROGRAM);
+                    if (program != previousProgram) {
                         glUseProgram(program);
                     }
                     glUniform3i64vARB(location, buffer.asLongBuffer());
-                    if (program != ShaderInstance.lastProgramId) {
-                        glUseProgram(ShaderInstance.lastProgramId);
+                    if (program != previousProgram) {
+                        glUseProgram(previousProgram);
                     }
                 }
             }
@@ -777,12 +805,13 @@ public interface ShaderUniform extends ShaderUniformAccess {
                 if (VeilRenderSystem.separateShaderObjectsSupported()) {
                     glProgramUniform4i64vARB(program, location, buffer.asLongBuffer());
                 } else {
-                    if (program != ShaderInstance.lastProgramId) {
+                    int previousProgram = org.lwjgl.opengl.GL11C.glGetInteger(org.lwjgl.opengl.GL20C.GL_CURRENT_PROGRAM);
+                    if (program != previousProgram) {
                         glUseProgram(program);
                     }
                     glUniform4i64vARB(location, buffer.asLongBuffer());
-                    if (program != ShaderInstance.lastProgramId) {
-                        glUseProgram(ShaderInstance.lastProgramId);
+                    if (program != previousProgram) {
+                        glUseProgram(previousProgram);
                     }
                 }
             }
@@ -796,12 +825,13 @@ public interface ShaderUniform extends ShaderUniformAccess {
                 if (VeilRenderSystem.separateShaderObjectsSupported()) {
                     glProgramUniform1ui64vARB(program, location, buffer.asLongBuffer());
                 } else {
-                    if (program != ShaderInstance.lastProgramId) {
+                    int previousProgram = org.lwjgl.opengl.GL11C.glGetInteger(org.lwjgl.opengl.GL20C.GL_CURRENT_PROGRAM);
+                    if (program != previousProgram) {
                         glUseProgram(program);
                     }
                     glUniform1ui64vARB(location, buffer.asLongBuffer());
-                    if (program != ShaderInstance.lastProgramId) {
-                        glUseProgram(ShaderInstance.lastProgramId);
+                    if (program != previousProgram) {
+                        glUseProgram(previousProgram);
                     }
                 }
             }
@@ -815,12 +845,13 @@ public interface ShaderUniform extends ShaderUniformAccess {
                 if (VeilRenderSystem.separateShaderObjectsSupported()) {
                     glProgramUniform2ui64vARB(program, location, buffer.asLongBuffer());
                 } else {
-                    if (program != ShaderInstance.lastProgramId) {
+                    int previousProgram = org.lwjgl.opengl.GL11C.glGetInteger(org.lwjgl.opengl.GL20C.GL_CURRENT_PROGRAM);
+                    if (program != previousProgram) {
                         glUseProgram(program);
                     }
                     glUniform2ui64vARB(location, buffer.asLongBuffer());
-                    if (program != ShaderInstance.lastProgramId) {
-                        glUseProgram(ShaderInstance.lastProgramId);
+                    if (program != previousProgram) {
+                        glUseProgram(previousProgram);
                     }
                 }
             }
@@ -834,12 +865,13 @@ public interface ShaderUniform extends ShaderUniformAccess {
                 if (VeilRenderSystem.separateShaderObjectsSupported()) {
                     glProgramUniform3ui64vARB(program, location, buffer.asLongBuffer());
                 } else {
-                    if (program != ShaderInstance.lastProgramId) {
+                    int previousProgram = org.lwjgl.opengl.GL11C.glGetInteger(org.lwjgl.opengl.GL20C.GL_CURRENT_PROGRAM);
+                    if (program != previousProgram) {
                         glUseProgram(program);
                     }
                     glUniform3ui64vARB(location, buffer.asLongBuffer());
-                    if (program != ShaderInstance.lastProgramId) {
-                        glUseProgram(ShaderInstance.lastProgramId);
+                    if (program != previousProgram) {
+                        glUseProgram(previousProgram);
                     }
                 }
             }
@@ -853,12 +885,13 @@ public interface ShaderUniform extends ShaderUniformAccess {
                 if (VeilRenderSystem.separateShaderObjectsSupported()) {
                     glProgramUniform4ui64vARB(program, location, buffer.asLongBuffer());
                 } else {
-                    if (program != ShaderInstance.lastProgramId) {
+                    int previousProgram = org.lwjgl.opengl.GL11C.glGetInteger(org.lwjgl.opengl.GL20C.GL_CURRENT_PROGRAM);
+                    if (program != previousProgram) {
                         glUseProgram(program);
                     }
                     glUniform4ui64vARB(location, buffer.asLongBuffer());
-                    if (program != ShaderInstance.lastProgramId) {
-                        glUseProgram(ShaderInstance.lastProgramId);
+                    if (program != previousProgram) {
+                        glUseProgram(previousProgram);
                     }
                 }
             }
@@ -872,12 +905,13 @@ public interface ShaderUniform extends ShaderUniformAccess {
                 if (VeilRenderSystem.separateShaderObjectsSupported()) {
                     glProgramUniformMatrix2dv(program, location, transpose, buffer.asDoubleBuffer());
                 } else {
-                    if (program != ShaderInstance.lastProgramId) {
+                    int previousProgram = org.lwjgl.opengl.GL11C.glGetInteger(org.lwjgl.opengl.GL20C.GL_CURRENT_PROGRAM);
+                    if (program != previousProgram) {
                         glUseProgram(program);
                     }
                     glUniformMatrix2dv(location, transpose, buffer.asDoubleBuffer());
-                    if (program != ShaderInstance.lastProgramId) {
-                        glUseProgram(ShaderInstance.lastProgramId);
+                    if (program != previousProgram) {
+                        glUseProgram(previousProgram);
                     }
                 }
             }
@@ -891,12 +925,13 @@ public interface ShaderUniform extends ShaderUniformAccess {
                 if (VeilRenderSystem.separateShaderObjectsSupported()) {
                     glProgramUniformMatrix3dv(program, location, transpose, buffer.asDoubleBuffer());
                 } else {
-                    if (program != ShaderInstance.lastProgramId) {
+                    int previousProgram = org.lwjgl.opengl.GL11C.glGetInteger(org.lwjgl.opengl.GL20C.GL_CURRENT_PROGRAM);
+                    if (program != previousProgram) {
                         glUseProgram(program);
                     }
                     glUniformMatrix3dv(location, transpose, buffer.asDoubleBuffer());
-                    if (program != ShaderInstance.lastProgramId) {
-                        glUseProgram(ShaderInstance.lastProgramId);
+                    if (program != previousProgram) {
+                        glUseProgram(previousProgram);
                     }
                 }
             }
@@ -910,12 +945,13 @@ public interface ShaderUniform extends ShaderUniformAccess {
                 if (VeilRenderSystem.separateShaderObjectsSupported()) {
                     glProgramUniformMatrix4dv(program, location, transpose, buffer.asDoubleBuffer());
                 } else {
-                    if (program != ShaderInstance.lastProgramId) {
+                    int previousProgram = org.lwjgl.opengl.GL11C.glGetInteger(org.lwjgl.opengl.GL20C.GL_CURRENT_PROGRAM);
+                    if (program != previousProgram) {
                         glUseProgram(program);
                     }
                     glUniformMatrix4dv(location, transpose, buffer.asDoubleBuffer());
-                    if (program != ShaderInstance.lastProgramId) {
-                        glUseProgram(ShaderInstance.lastProgramId);
+                    if (program != previousProgram) {
+                        glUseProgram(previousProgram);
                     }
                 }
             }
@@ -929,12 +965,13 @@ public interface ShaderUniform extends ShaderUniformAccess {
                 if (VeilRenderSystem.separateShaderObjectsSupported()) {
                     glProgramUniformMatrix2x3dv(program, location, transpose, buffer.asDoubleBuffer());
                 } else {
-                    if (program != ShaderInstance.lastProgramId) {
+                    int previousProgram = org.lwjgl.opengl.GL11C.glGetInteger(org.lwjgl.opengl.GL20C.GL_CURRENT_PROGRAM);
+                    if (program != previousProgram) {
                         glUseProgram(program);
                     }
                     glUniformMatrix2x3dv(location, transpose, buffer.asDoubleBuffer());
-                    if (program != ShaderInstance.lastProgramId) {
-                        glUseProgram(ShaderInstance.lastProgramId);
+                    if (program != previousProgram) {
+                        glUseProgram(previousProgram);
                     }
                 }
             }
@@ -948,12 +985,13 @@ public interface ShaderUniform extends ShaderUniformAccess {
                 if (VeilRenderSystem.separateShaderObjectsSupported()) {
                     glProgramUniformMatrix3x2dv(program, location, transpose, buffer.asDoubleBuffer());
                 } else {
-                    if (program != ShaderInstance.lastProgramId) {
+                    int previousProgram = org.lwjgl.opengl.GL11C.glGetInteger(org.lwjgl.opengl.GL20C.GL_CURRENT_PROGRAM);
+                    if (program != previousProgram) {
                         glUseProgram(program);
                     }
                     glUniformMatrix3x2dv(location, transpose, buffer.asDoubleBuffer());
-                    if (program != ShaderInstance.lastProgramId) {
-                        glUseProgram(ShaderInstance.lastProgramId);
+                    if (program != previousProgram) {
+                        glUseProgram(previousProgram);
                     }
                 }
             }
@@ -967,12 +1005,13 @@ public interface ShaderUniform extends ShaderUniformAccess {
                 if (VeilRenderSystem.separateShaderObjectsSupported()) {
                     glProgramUniformMatrix2x4dv(program, location, transpose, buffer.asDoubleBuffer());
                 } else {
-                    if (program != ShaderInstance.lastProgramId) {
+                    int previousProgram = org.lwjgl.opengl.GL11C.glGetInteger(org.lwjgl.opengl.GL20C.GL_CURRENT_PROGRAM);
+                    if (program != previousProgram) {
                         glUseProgram(program);
                     }
                     glUniformMatrix2x4dv(location, transpose, buffer.asDoubleBuffer());
-                    if (program != ShaderInstance.lastProgramId) {
-                        glUseProgram(ShaderInstance.lastProgramId);
+                    if (program != previousProgram) {
+                        glUseProgram(previousProgram);
                     }
                 }
             }
@@ -986,12 +1025,13 @@ public interface ShaderUniform extends ShaderUniformAccess {
                 if (VeilRenderSystem.separateShaderObjectsSupported()) {
                     glProgramUniformMatrix4x2dv(program, location, transpose, buffer.asDoubleBuffer());
                 } else {
-                    if (program != ShaderInstance.lastProgramId) {
+                    int previousProgram = org.lwjgl.opengl.GL11C.glGetInteger(org.lwjgl.opengl.GL20C.GL_CURRENT_PROGRAM);
+                    if (program != previousProgram) {
                         glUseProgram(program);
                     }
                     glUniformMatrix4x2dv(location, transpose, buffer.asDoubleBuffer());
-                    if (program != ShaderInstance.lastProgramId) {
-                        glUseProgram(ShaderInstance.lastProgramId);
+                    if (program != previousProgram) {
+                        glUseProgram(previousProgram);
                     }
                 }
             }
@@ -1005,12 +1045,13 @@ public interface ShaderUniform extends ShaderUniformAccess {
                 if (VeilRenderSystem.separateShaderObjectsSupported()) {
                     glProgramUniformMatrix3x4dv(program, location, transpose, buffer.asDoubleBuffer());
                 } else {
-                    if (program != ShaderInstance.lastProgramId) {
+                    int previousProgram = org.lwjgl.opengl.GL11C.glGetInteger(org.lwjgl.opengl.GL20C.GL_CURRENT_PROGRAM);
+                    if (program != previousProgram) {
                         glUseProgram(program);
                     }
                     glUniformMatrix3x4dv(location, transpose, buffer.asDoubleBuffer());
-                    if (program != ShaderInstance.lastProgramId) {
-                        glUseProgram(ShaderInstance.lastProgramId);
+                    if (program != previousProgram) {
+                        glUseProgram(previousProgram);
                     }
                 }
             }
@@ -1024,12 +1065,13 @@ public interface ShaderUniform extends ShaderUniformAccess {
                 if (VeilRenderSystem.separateShaderObjectsSupported()) {
                     glProgramUniformMatrix4x3dv(program, location, transpose, buffer.asDoubleBuffer());
                 } else {
-                    if (program != ShaderInstance.lastProgramId) {
+                    int previousProgram = org.lwjgl.opengl.GL11C.glGetInteger(org.lwjgl.opengl.GL20C.GL_CURRENT_PROGRAM);
+                    if (program != previousProgram) {
                         glUseProgram(program);
                     }
                     glUniformMatrix4x3dv(location, transpose, buffer.asDoubleBuffer());
-                    if (program != ShaderInstance.lastProgramId) {
-                        glUseProgram(ShaderInstance.lastProgramId);
+                    if (program != previousProgram) {
+                        glUseProgram(previousProgram);
                     }
                 }
             }
