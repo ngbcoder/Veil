@@ -108,10 +108,6 @@ public final class FlareModel {
     }
 
     private void draw(RenderType renderType, VertexArray vertexArray, EffectHost host, FlareMaterial material, Map<String, List<PropertyModifier<?>>> modifiers) {
-        while (renderType instanceof VeilRenderType.RenderTypeWrapper wrapper) {
-            renderType = wrapper.get();
-        }
-
         if (renderType == null) {
             return;
         }
@@ -123,8 +119,8 @@ public final class FlareModel {
         material.resetProperties(host, currentShader);
         vertexArray.clear(renderType);
 
-        if (renderType instanceof VeilRenderType.LayeredRenderType layeredRenderType) {
-            for (RenderType layer : layeredRenderType.getLayers()) {
+        if (VeilRenderType.isLayered(renderType)) {
+            for (RenderType layer : VeilRenderType.getLayers(renderType)) {
                 vertexArray.setup(layer);
                 currentShader = RenderSystem.getShader();
                 material.applyProperties(host, currentShader, modifiers);

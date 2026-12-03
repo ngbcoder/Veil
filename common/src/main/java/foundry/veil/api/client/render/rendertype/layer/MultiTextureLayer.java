@@ -3,7 +3,7 @@ package foundry.veil.api.client.render.rendertype.layer;
 import com.mojang.serialization.MapCodec;
 import foundry.veil.api.client.registry.RenderTypeLayerRegistry;
 import foundry.veil.api.client.render.rendertype.VeilRenderTypeBuilder;
-import net.minecraft.client.renderer.RenderStateShard;
+import foundry.veil.api.client.render.rendertype.RenderStateShard;
 
 import java.util.Arrays;
 

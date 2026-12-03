@@ -6,7 +6,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import foundry.veil.api.client.registry.RenderTypeLayerRegistry;
 import foundry.veil.api.client.render.rendertype.VeilRenderType;
 import foundry.veil.api.client.render.rendertype.VeilRenderTypeBuilder;
-import net.minecraft.client.renderer.RenderStateShard;
+import foundry.veil.api.client.render.rendertype.RenderStateShard;
 
 public record WriteMaskLayer(boolean color, boolean depth) implements RenderTypeLayer {
 

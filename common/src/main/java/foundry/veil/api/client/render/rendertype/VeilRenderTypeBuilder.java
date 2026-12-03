@@ -1,6 +1,7 @@
 package foundry.veil.api.client.render.rendertype;
 
-import net.minecraft.client.renderer.RenderStateShard;
+import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
+import com.mojang.renderpearl.api.vertex.VertexFormat;
 import net.minecraft.client.renderer.rendertype.RenderType;
 
 /**
@@ -36,9 +37,18 @@ public interface VeilRenderTypeBuilder {
 
     VeilRenderTypeBuilder addLayer(RenderStateShard shard);
 
-    default RenderType.CompositeState create(boolean affectsOutline) {
-        return this.create(affectsOutline ? RenderType.OutlineProperty.AFFECTS_OUTLINE : RenderType.OutlineProperty.NONE);
-    }
-
-    RenderType.CompositeState create(RenderType.OutlineProperty outlineProperty);
+    /**
+     * Builds a vanilla retained render type from this builder.
+     *
+     * @param name             The debug name of the render type
+     * @param format           The vertex format
+     * @param topology         The primitive topology
+     * @param bufferSize       The suggested buffer size
+     * @param affectsCrumbling Whether this render type affects crumbling
+     * @param sortOnUpload     Whether this render type should sort on upload
+     * @param outline          Whether this render type affects outlines
+     * @return The created render type
+     */
+    RenderType create(String name, VertexFormat format, PrimitiveTopology topology, int bufferSize,
+                      boolean affectsCrumbling, boolean sortOnUpload, boolean outline);
 }

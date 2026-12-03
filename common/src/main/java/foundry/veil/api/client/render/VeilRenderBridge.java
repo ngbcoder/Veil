@@ -14,7 +14,7 @@ import foundry.veil.impl.client.render.pipeline.ShaderProgramShard;
 import foundry.veil.impl.client.render.shader.program.ShaderProgramImpl;
 import foundry.veil.impl.client.render.wrapper.DSAVanillaAdvancedFboWrapper;
 import foundry.veil.impl.client.render.wrapper.LegacyVanillaAdvancedFboWrapper;
-import net.minecraft.client.renderer.RenderStateShard;
+import foundry.veil.api.client.render.rendertype.RenderStateShard;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.client.renderer.culling.Frustum;
@@ -74,13 +74,12 @@ public interface VeilRenderBridge {
     }
 
     /**
-     * Creates a render type builder helper from the specified vanilla composite state builder.
+     * Creates a new Veil render type builder.
      *
-     * @param builder The state builder to wrap
-     * @return The render type builder
+     * @return A new render type builder
      */
-    static VeilRenderTypeBuilder create(RenderType.CompositeState.CompositeStateBuilder builder) {
-        return (VeilRenderTypeBuilder) builder;
+    static VeilRenderTypeBuilder create() {
+        return new foundry.veil.api.client.render.rendertype.CompositeStateBuilder();
     }
 
     /**

@@ -1,10 +1,11 @@
 package foundry.veil.api.client.render.rendertype.layer;
 
+import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import com.mojang.renderpearl.api.vertex.VertexFormat;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import foundry.veil.api.client.render.VeilRenderBridge;
+import foundry.veil.api.client.render.rendertype.CompositeStateBuilder;
 import foundry.veil.api.client.render.rendertype.VeilRenderType;
 import foundry.veil.api.client.render.rendertype.VeilRenderTypeBuilder;
 import foundry.veil.api.client.util.VertexFormatCodec;
@@ -16,7 +17,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
-public record CompositeRenderTypeData(VertexFormat format, VertexFormat.Mode mode, int bufferSize,
+public record CompositeRenderTypeData(VertexFormat format, PrimitiveTopology mode, int bufferSize,
                                       boolean affectsCrumbling, boolean sort, boolean outline,
                                       List<RenderTypeLayer[]> layers) {
 
@@ -35,7 +36,7 @@ public record CompositeRenderTypeData(VertexFormat format, VertexFormat.Mode mod
             VertexFormatCodec.CODEC.fieldOf("format").forGetter(CompositeRenderTypeData::format),
             VertexFormatCodec.MODE_CODEC.fieldOf("mode").forGetter(CompositeRenderTypeData::mode),
             VertexFormatCodec.BUFFER_SIZE_CODEC.fieldOf("bufferSize").forGetter(CompositeRenderTypeData::bufferSize),
-            Codec.BOOL.optionalFieldOf("affectsCrumbling", false).forGetter(CompositeRenderTypeData::sort),
+            Codec.BOOL.optionalFieldOf("affectsCrumbling", false).forGetter(CompositeRenderTypeData::affectsCrumbling),
             Codec.BOOL.optionalFieldOf("sort", false).forGetter(CompositeRenderTypeData::sort),
             Codec.BOOL.optionalFieldOf("outline", false).forGetter(CompositeRenderTypeData::outline),
             LAYER_CODEC.fieldOf("layers").forGetter(state -> state.layers().stream().map(Arrays::asList).toList())
@@ -53,13 +54,12 @@ public record CompositeRenderTypeData(VertexFormat format, VertexFormat.Mode mod
         for (int i = 0; i < this.layers.size(); i++) {
             RenderTypeLayer[] shards = this.layers.get(i);
 
-            VeilRenderTypeBuilder builder = VeilRenderBridge.create(RenderType.CompositeState.builder());
+            VeilRenderTypeBuilder builder = new CompositeStateBuilder();
             for (RenderTypeLayer shard : shards) {
                 shard.addShard(builder, params);
             }
 
-            RenderType.CompositeState state = builder.create(this.outline);
-            renderTypes[i] = RenderType.create(name, this.format, this.mode, this.bufferSize, this.affectsCrumbling, this.sort, state);
+            renderTypes[i] = builder.create(name, this.format, this.mode, this.bufferSize, this.affectsCrumbling, this.sort, this.outline);
         }
         return VeilRenderType.layered(renderTypes);
     }

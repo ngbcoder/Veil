@@ -1,7 +1,7 @@
 package foundry.veil.impl.client.render.pipeline;
 
 import foundry.veil.Veil;
-import net.minecraft.client.renderer.RenderStateShard;
+import foundry.veil.api.client.render.rendertype.RenderStateShard;
 import org.jetbrains.annotations.ApiStatus;
 
 import java.util.Locale;

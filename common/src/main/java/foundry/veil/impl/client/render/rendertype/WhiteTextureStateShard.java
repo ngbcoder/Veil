@@ -1,11 +1,9 @@
 package foundry.veil.impl.client.render.rendertype;
 
 import com.mojang.blaze3d.platform.NativeImage;
-import com.mojang.blaze3d.systems.RenderSystem;
 import foundry.veil.Veil;
+import foundry.veil.api.client.render.rendertype.RenderStateShard;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.RenderStateShard;
-import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.resources.Identifier;
@@ -13,19 +11,27 @@ import net.minecraft.resources.Identifier;
 public class WhiteTextureStateShard extends RenderStateShard.EmptyTextureStateShard {
 
     private static final Identifier TEXTURE = Veil.veilPath("special/white.png");
+    private static boolean registered;
 
     public WhiteTextureStateShard() {
-        super(() -> {
-            TextureManager textureManager = Minecraft.getInstance().getTextureManager();
-            AbstractTexture texture = textureManager.getTexture(TEXTURE, null);
-            if (texture == null) {
-                NativeImage image = new NativeImage(1, 1, false);
-                image.setPixelRGBA(0, 0, -1);
-                textureManager.register(TEXTURE, new DynamicTexture(image));
-            }
-
-            RenderSystem.setShaderTexture(0, TEXTURE);
-        }, () -> {
+        super(WhiteTextureStateShard::ensureTexture, () -> {
         });
+    }
+
+    private static void ensureTexture() {
+        if (registered) {
+            return;
+        }
+        registered = true;
+        TextureManager textureManager = Minecraft.getInstance().getTextureManager();
+        NativeImage image = new NativeImage(1, 1, false);
+        image.setPixelABGR(0, 0, -1);
+        textureManager.register(TEXTURE, new DynamicTexture(() -> "Veil White", image));
+    }
+
+    @Override
+    public Identifier texture() {
+        ensureTexture();
+        return TEXTURE;
     }
 }

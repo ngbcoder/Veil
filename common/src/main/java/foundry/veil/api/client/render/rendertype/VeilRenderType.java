@@ -1,11 +1,15 @@
 package foundry.veil.api.client.render.rendertype;
 
-import com.mojang.renderpearl.backend.opengl.GlStateManager;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferUploader;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.MeshData;
+import com.mojang.renderpearl.api.GpuFormat;
+import com.mojang.renderpearl.api.pipeline.BindGroupLayout;
+import com.mojang.renderpearl.api.pipeline.ColorTargetState;
+import com.mojang.renderpearl.api.pipeline.CompareOp;
+import com.mojang.renderpearl.api.pipeline.DepthStencilState;
+import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.renderpearl.api.pipeline.ShaderType;
 import com.mojang.renderpearl.api.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import foundry.veil.Veil;
 import foundry.veil.api.client.render.VeilRenderBridge;
 import foundry.veil.api.client.render.VeilRenderSystem;
@@ -13,19 +17,24 @@ import foundry.veil.api.client.render.vertex.VeilVertexFormat;
 import foundry.veil.api.event.VeilRegisterFixedBuffersEvent;
 import foundry.veil.impl.client.render.pipeline.CullFaceShard;
 import foundry.veil.impl.client.render.rendertype.WhiteTextureStateShard;
-import foundry.veil.mixin.rendertype.accessor.RenderStateShardAccessor;
-import foundry.veil.mixin.rendertype.accessor.RenderTypeAccessor;
-import net.minecraft.util.Util;
-import net.minecraft.client.renderer.RenderStateShard;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.rendertype.LayeringTransform;
+import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.Util;
 import org.jetbrains.annotations.Contract;
-import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import org.joml.Matrix4f;
 
-import java.util.*;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.EnumMap;
+import java.util.LinkedHashMap;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.WeakHashMap;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -35,11 +44,11 @@ import static org.lwjgl.opengl.GL11C.*;
 /**
  * Custom Veil-implemented render types.
  */
-public final class VeilRenderType extends RenderType {
+public final class VeilRenderType {
 
     public static final RenderStateShard.DepthTestStateShard NEVER_DEPTH_TEST = new RenderStateShard.DepthTestStateShard("never", GL_NEVER);
     public static final RenderStateShard.DepthTestStateShard LESS_DEPTH_TEST = new RenderStateShard.DepthTestStateShard("<", GL_LESS);
-    public static final RenderStateShard.DepthTestStateShard NOTEQUAL_DEPTH_TEST = new RenderStateShard.DepthTestStateShard("<", GL_NOTEQUAL);
+    public static final RenderStateShard.DepthTestStateShard NOTEQUAL_DEPTH_TEST = new RenderStateShard.DepthTestStateShard("!=", GL_NOTEQUAL);
     public static final RenderStateShard.DepthTestStateShard GEQUAL_DEPTH_TEST = new RenderStateShard.DepthTestStateShard(">=", GL_GEQUAL);
 
     public static final RenderStateShard CULL_FRONT = new CullFaceShard(GL_FRONT);
@@ -48,49 +57,54 @@ public final class VeilRenderType extends RenderType {
     public static final RenderStateShard.WriteMaskStateShard NO_WRITE = new RenderStateShard.WriteMaskStateShard(false, false);
     public static final RenderStateShard.EmptyTextureStateShard WHITE_TEXTURE = new WhiteTextureStateShard();
 
-    private static final EnumMap<GlStateManager.LogicOp, RenderStateShard.ColorLogicStateShard> COLOR_LOGIC_SHARDS = new EnumMap<>(GlStateManager.LogicOp.class);
+    private static final EnumMap<RenderStateShard.ColorLogicStateShard.LogicOp, RenderStateShard.ColorLogicStateShard> COLOR_LOGIC_SHARDS =
+            new EnumMap<>(RenderStateShard.ColorLogicStateShard.LogicOp.class);
+    private static final Map<RenderType, CompositeStateBuilder> STATES = Collections.synchronizedMap(new WeakHashMap<>());
+    private static final Map<RenderType, RenderType[]> LAYERS = Collections.synchronizedMap(new WeakHashMap<>());
 
     static {
-        for (GlStateManager.LogicOp logicOp : GlStateManager.LogicOp.values()) {
-            COLOR_LOGIC_SHARDS.put(logicOp, new RenderStateShard.ColorLogicStateShard(logicOp.name().toLowerCase(Locale.ROOT), () -> {
-                RenderSystem.enableColorLogicOp();
-                RenderSystem.logicOp(logicOp);
-            }, RenderSystem::disableColorLogicOp));
+        for (RenderStateShard.ColorLogicStateShard.LogicOp logicOp : RenderStateShard.ColorLogicStateShard.LogicOp.values()) {
+            COLOR_LOGIC_SHARDS.put(logicOp, new RenderStateShard.ColorLogicStateShard(logicOp.name().toLowerCase(Locale.ROOT), logicOp, () -> {
+            }, () -> {
+            }));
         }
     }
 
     private static final RenderStateShard.ShaderStateShard PARTICLE = VeilRenderBridge.shaderState(Veil.veilPath("quasar/particle"));
 
     private static final BiFunction<Identifier, Boolean, RenderType> QUASAR_PARTICLE = Util.memoize((texture, additive) -> {
-        CompositeState state = RenderType.CompositeState.builder()
-                .setShaderState(PARTICLE)
-                .setTextureState(new TextureStateShard(texture, false, false))
-                .setTransparencyState(additive ? ADDITIVE_TRANSPARENCY : TRANSLUCENT_TRANSPARENCY)
-                .setLightmapState(LIGHTMAP)
-                .setWriteMaskState(COLOR_DEPTH_WRITE)
-                .createCompositeState(false);
-        return create(Veil.MODID + ":quasar_particle", VeilVertexFormat.QUASAR_PARTICLE, VertexFormat.Mode.QUADS, SMALL_BUFFER_SIZE, false, true, state);
+        CompositeStateBuilder state = new CompositeStateBuilder()
+                .shaderState(PARTICLE)
+                .textureState(new RenderStateShard.TextureStateShard(texture, false, false))
+                .transparencyState(additive ? RenderStateShard.ADDITIVE_TRANSPARENCY : RenderStateShard.TRANSLUCENT_TRANSPARENCY)
+                .lightmapState(RenderStateShard.LIGHTMAP)
+                .writeMaskState(RenderStateShard.COLOR_DEPTH_WRITE);
+        return state.create(Veil.MODID + ":quasar_particle", VeilVertexFormat.QUASAR_PARTICLE, PrimitiveTopology.QUADS,
+                RenderType.SMALL_BUFFER_SIZE, false, true, false);
     });
     private static final BiFunction<Identifier, Boolean, RenderType> QUASAR_TRAIL = Util.memoize((texture, additive) -> {
-        CompositeState state = CompositeState.builder()
-                .setShaderState(RENDERTYPE_ENTITY_TRANSLUCENT_EMISSIVE_SHADER)
-                .setTextureState(new TextureStateShard(texture, false, false))
-                .setTransparencyState(additive ? ADDITIVE_TRANSPARENCY : TRANSLUCENT_TRANSPARENCY)
-                .setWriteMaskState(COLOR_DEPTH_WRITE)
-                .setCullState(NO_CULL)
-                .createCompositeState(false);
-        return RenderType.create(Veil.MODID + ":quasar_trail", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.TRIANGLE_STRIP, TRANSIENT_BUFFER_SIZE, false, false, state);
+        CompositeStateBuilder state = new CompositeStateBuilder()
+                .shaderState(RenderStateShard.RENDERTYPE_ENTITY_TRANSLUCENT_EMISSIVE_SHADER)
+                .textureState(new RenderStateShard.TextureStateShard(texture, false, false))
+                .transparencyState(additive ? RenderStateShard.ADDITIVE_TRANSPARENCY : RenderStateShard.TRANSLUCENT_TRANSPARENCY)
+                .writeMaskState(RenderStateShard.COLOR_DEPTH_WRITE)
+                .cullState(RenderStateShard.NO_CULL);
+        return state.create(Veil.MODID + ":quasar_trail", DefaultVertexFormat.ENTITY, PrimitiveTopology.TRIANGLE_STRIP,
+                RenderType.TRANSIENT_BUFFER_SIZE, false, false, false);
     });
     private static final Function<Boolean, RenderType> NO_TEXTURE_QUASAR_TRAIL = Util.memoize((additive) -> {
-        CompositeState state = CompositeState.builder()
-                .setShaderState(RENDERTYPE_ENTITY_TRANSLUCENT_EMISSIVE_SHADER)
-                .setTextureState(WHITE_TEXTURE)
-                .setTransparencyState(additive ? ADDITIVE_TRANSPARENCY : TRANSLUCENT_TRANSPARENCY)
-                .setWriteMaskState(COLOR_DEPTH_WRITE)
-                .setCullState(NO_CULL)
-                .createCompositeState(false);
-        return RenderType.create(Veil.MODID + ":quasar_trail", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.TRIANGLE_STRIP, TRANSIENT_BUFFER_SIZE, false, false, state);
-    }) ;
+        CompositeStateBuilder state = new CompositeStateBuilder()
+                .shaderState(RenderStateShard.RENDERTYPE_ENTITY_TRANSLUCENT_EMISSIVE_SHADER)
+                .textureState(WHITE_TEXTURE)
+                .transparencyState(additive ? RenderStateShard.ADDITIVE_TRANSPARENCY : RenderStateShard.TRANSLUCENT_TRANSPARENCY)
+                .writeMaskState(RenderStateShard.COLOR_DEPTH_WRITE)
+                .cullState(RenderStateShard.NO_CULL);
+        return state.create(Veil.MODID + ":quasar_trail", DefaultVertexFormat.ENTITY, PrimitiveTopology.TRIANGLE_STRIP,
+                RenderType.TRANSIENT_BUFFER_SIZE, false, false, false);
+    });
+
+    private VeilRenderType() {
+    }
 
     public static RenderType quasarParticle(Identifier texture, boolean additive) {
         return QUASAR_PARTICLE.apply(texture, additive);
@@ -192,8 +206,21 @@ public final class VeilRenderType extends RenderType {
         return RenderStateShard.DEPTH_WRITE;
     }
 
-    public static RenderStateShard.ColorLogicStateShard colorLogicStateShard(GlStateManager.LogicOp op) {
+    public static RenderStateShard.ColorLogicStateShard colorLogicStateShard(RenderStateShard.ColorLogicStateShard.LogicOp op) {
         return COLOR_LOGIC_SHARDS.get(op);
+    }
+
+    /**
+     * Creates a shader state that maps a legacy vanilla shader name onto the pipeline that replaced it.
+     *
+     * @param shaderName The legacy shader name
+     * @return A shader state for that shader
+     */
+    public static RenderStateShard.ShaderStateShard vanillaShaderState(String shaderName) {
+        RenderPipeline pipeline = Pipelines.get(shaderName);
+        return pipeline != null
+                ? new RenderStateShard.ShaderStateShard(shaderName, pipeline)
+                : new RenderStateShard.ShaderStateShard(shaderName);
     }
 
     /**
@@ -209,15 +236,16 @@ public final class VeilRenderType extends RenderType {
     }
 
     /**
-     * Creates a new wrapper pointing to a.
+     * Creates a wrapper pointing to the default dynamic render type with the specified id.
      *
      * @param id The id of the render type to wrap
-     * @return A wrapper render type that points to the specified dynamic render type
-     * @since 2.0.0
+     * @return The default render type instance or <code>null</code> if it could not be loaded
+     * @deprecated Dynamic parameters can no longer be mutated through a render type wrapper.
      */
-    @Contract(value = "_->new", pure = true)
-    public static RenderTypeWrapper getWrapper(Identifier id) {
-        return new RenderTypeWrapper(id);
+    @Deprecated
+    @Contract(pure = true)
+    public static @Nullable RenderType getWrapper(Identifier id) {
+        return get(id);
     }
 
     /**
@@ -228,15 +256,26 @@ public final class VeilRenderType extends RenderType {
      */
     @Contract(pure = true)
     public static String getName(RenderStateShard shard) {
-        return ((RenderStateShardAccessor) shard).getName();
+        return shard.name();
+    }
+
+    /**
+     * @param renderType The render type to get the name of
+     * @return The name of the render type
+     */
+    @Contract(pure = true)
+    public static String getName(RenderType renderType) {
+        CompositeStateBuilder state = STATES.get(renderType);
+        if (state != null) {
+            return state.name();
+        }
+        return renderType.name;
     }
 
     @Contract(pure = true)
     public static VeilRenderTypeAccessor getShards(RenderType renderType) {
-        if (!(renderType instanceof CompositeRenderType compositeRenderType)) {
-            throw new IllegalArgumentException("Expected composite render type to be an instance of " + CompositeRenderType.class.getName() + ", but was " + renderType.getClass());
-        }
-        return (VeilRenderTypeAccessor) (Object) compositeRenderType.state();
+        CompositeStateBuilder state = STATES.get(renderType);
+        return state != null ? state : DEFAULT_STATE;
     }
 
     /**
@@ -255,187 +294,217 @@ public final class VeilRenderType extends RenderType {
             return layers[0];
         }
 
-        RenderType[] array = new RenderType[layers.length - 1];
-        VertexFormat format = layers[0].format();
-        VertexFormat.Mode mode = layers[0].mode();
-        int bufferSize = layers[0].bufferSize();
-        boolean sortOnUpload = ((RenderTypeAccessor) layers[0]).isSortOnUpload();
+        RenderType first = layers[0];
+        VertexFormat format = first.format();
+        PrimitiveTopology topology = first.primitiveTopology();
 
         for (int i = 1; i < layers.length; i++) {
             RenderType layer = layers[i];
             if (!layer.format().equals(format)) {
                 throw new IllegalArgumentException("Expected " + layer + " to use " + format + ", but was " + layer.format());
             }
-            if (!layer.mode().equals(mode)) {
-                throw new IllegalArgumentException("Expected " + layer + " to use " + mode + ", but was " + layer.mode());
+            if (!layer.primitiveTopology().equals(topology)) {
+                throw new IllegalArgumentException("Expected " + layer + " to use " + topology + ", but was " + layer.primitiveTopology());
             }
-            bufferSize = Math.max(bufferSize, layer.bufferSize());
-            if (((RenderTypeAccessor) layer).isSortOnUpload()) {
-                sortOnUpload = true;
-            }
-            array[i - 1] = layer;
         }
-        return new LayeredRenderType(layers[0], array, "LayeredRenderType[" + Arrays.stream(layers).map(VeilRenderType::getName).collect(Collectors.joining(", ")) + "]", bufferSize, sortOnUpload);
+
+        RenderType result = first;
+        LAYERS.put(result, Arrays.copyOf(layers, layers.length));
+        return result;
     }
 
     /**
-     * Layers multiple render types on top of each other to re-use the same mesh data when rendering.
-     * <br>
-     * Essentially, this acts as "render passes" for a render type.
+     * @param renderType The render type to get layers for
+     * @return The additional layers for the specified render type, or an empty array if it is not layered
      */
-    public static class LayeredRenderType extends RenderType {
-
-        private final RenderType[] layers;
-
-        private LayeredRenderType(RenderType defaultValue, RenderType[] layers, String name, int bufferSize, boolean sortOnUpload) {
-            super(name, defaultValue.format(), defaultValue.mode(), bufferSize, defaultValue.affectsCrumbling(), sortOnUpload, defaultValue::setupRenderState, defaultValue::clearRenderState);
-            this.layers = layers;
-        }
-
-        @Override
-        public void draw(@NotNull MeshData meshData) {
-            super.draw(meshData);
-            if (BufferUploader.lastImmediateBuffer != null) {
-
-                Matrix4f modelViewMatrix = RenderSystem.getModelViewMatrix();
-                Matrix4f projectionMatrix = RenderSystem.getProjectionMatrix();
-                for (RenderType layer : this.layers) {
-                    layer.setupRenderState();
-
-                    ShaderInstance shader = RenderSystem.getShader();
-                    if (shader != null) {
-                        BufferUploader.lastImmediateBuffer.drawWithShader(modelViewMatrix, projectionMatrix, shader);
-                    }
-
-                    layer.clearRenderState();
-                }
-            }
-        }
-
-        /**
-         * @return All additional render layers this render type should render
-         */
-        public RenderType[] getLayers() {
-            return this.layers;
-        }
+    @Contract(pure = true)
+    public static RenderType[] getLayers(RenderType renderType) {
+        RenderType[] layers = LAYERS.get(renderType);
+        return layers != null ? Arrays.copyOf(layers, layers.length) : new RenderType[0];
     }
 
     /**
-     * Wraps a Veil dynamic render type with a static render type. Useful for {@link net.neoforged.neoforge.client.event.RegisterNamedRenderTypesEvent} or {@link VeilRegisterFixedBuffersEvent}.
-     *
-     * @since 2.0.0
+     * @param renderType The render type to check
+     * @return Whether the specified render type has additional layers
      */
-    public static class RenderTypeWrapper extends RenderType {
-
-        private static final Object[] NO_PARAMS = new Object[0];
-
-        private final Identifier id;
-        private Object[] params;
-
-        private RenderTypeWrapper(Identifier id) {
-            super(id.toString(), DefaultVertexFormat.POSITION, VertexFormat.Mode.QUADS, 0, false, false, () -> {
-            }, () -> {
-            });
-            this.id = id;
-            this.params = NO_PARAMS;
-        }
-
-        @Override
-        public void setupRenderState() {
-            RenderType renderType = this.get();
-            if (renderType != null) {
-                renderType.setupRenderState();
-            }
-        }
-
-        @Override
-        public void clearRenderState() {
-            RenderType renderType = this.get();
-            if (renderType != null) {
-                renderType.clearRenderState();
-            }
-        }
-
-        @Override
-        public void draw(@NotNull MeshData meshData) {
-            RenderType renderType = this.get();
-            if (renderType != null) {
-                renderType.draw(meshData);
-            }
-        }
-
-        @Override
-        public int bufferSize() {
-            RenderType renderType = this.get();
-            return renderType != null ? renderType.bufferSize() : TRANSIENT_BUFFER_SIZE;
-        }
-
-        @Override
-        public @NotNull VertexFormat format() {
-            RenderType renderType = this.get();
-            return renderType != null ? renderType.format() : DefaultVertexFormat.POSITION;
-        }
-
-        @Override
-        public VertexFormat.@NotNull Mode mode() {
-            RenderType renderType = this.get();
-            return renderType != null ? renderType.mode() : VertexFormat.Mode.QUADS;
-        }
-
-        @Override
-        public @NotNull Optional<RenderType> outline() {
-            RenderType renderType = this.get();
-            return renderType != null ? renderType.outline() : Optional.empty();
-        }
-
-        @Override
-        public boolean isOutline() {
-            RenderType renderType = this.get();
-            return renderType != null && renderType.isOutline();
-        }
-
-        @Override
-        public boolean affectsCrumbling() {
-            RenderType renderType = this.get();
-            return renderType != null && renderType.affectsCrumbling();
-        }
-
-        @Override
-        public boolean canConsolidateConsecutiveGeometry() {
-            RenderType renderType = this.get();
-            return renderType != null && renderType.canConsolidateConsecutiveGeometry();
-        }
-
-        @Override
-        public boolean sortOnUpload() {
-            RenderType renderType = this.get();
-            return renderType != null && renderType.sortOnUpload();
-        }
-
-        /**
-         * Sets the parameters to pass to the render type.
-         *
-         * @param params The new parameters
-         */
-        public void setParams(Object... params) {
-            if (params.length == 0) {
-                this.params = NO_PARAMS;
-            } else if (this.params.length == params.length) {
-                System.arraycopy(params, 0, this.params, 0, params.length);
-            } else {
-                this.params = Arrays.copyOf(params, params.length);
-            }
-        }
-
-        /**
-         * @return The dynamic render type instance or <code>null</code> if it failed to load
-         */
-        public @Nullable RenderType get() {
-            return VeilRenderSystem.renderer().getDynamicRenderTypeManager().get(this.id, this.params);
-        }
+    @Contract(pure = true)
+    public static boolean isLayered(RenderType renderType) {
+        return LAYERS.containsKey(renderType);
     }
 
-    private VeilRenderType(String name, VertexFormat format, VertexFormat.Mode mode, int bufferSize, boolean affectsCrumbling, boolean sortOnUpload, Runnable setupState, Runnable clearState) {
-        super(name, format, mode, bufferSize, affectsCrumbling, sortOnUpload, setupState, clearState);
+    private static final VeilRenderTypeAccessor DEFAULT_STATE = new CompositeStateBuilder();
+
+    /**
+     * Builds all of Veil's custom render types.
+     */
+    public static void bootstrap() {
+        // Static initialisers build the built-in render types.
+    }
+
+    /**
+     * @deprecated Use {@link #bootstrap()}
+     */
+    @Deprecated
+    public static void init() {
+        bootstrap();
+    }
+
+    /**
+     * @deprecated Kept for source compatibility with older Veil versions.
+     */
+    @Deprecated
+    public static void registerFixedBuffers(Object registry) {
+        registry.getClass();
+    }
+
+    /**
+     * @deprecated Kept for source compatibility with older Veil versions.
+     */
+    @Deprecated
+    public static void registerFixedBuffers(VeilRegisterFixedBuffersEvent registry) {
+        registry.getClass();
+    }
+
+    static RenderType createRenderType(String name, VertexFormat format, PrimitiveTopology topology, int bufferSize,
+                                               boolean affectsCrumbling, boolean sortOnUpload, boolean outline,
+                                               CompositeStateBuilder state) {
+        RenderPipeline pipeline = buildPipeline(state, format, topology, name);
+        RenderSetup.RenderSetupBuilder setup = RenderSetup.builder(pipeline);
+
+        RenderStateShard.EmptyTextureStateShard textureState = state.textureState();
+        if (textureState instanceof RenderStateShard.MultiTextureStateShard multiTextureState) {
+            int index = 0;
+            for (RenderStateShard.TextureStateShard texture : multiTextureState.textures()) {
+                setup.withTexture("Sampler" + index, texture.texture());
+                index++;
+            }
+        } else {
+            Identifier texture = textureState.texture();
+            if (texture != null) {
+                setup.withTexture("Sampler0", texture);
+            }
+        }
+
+        if (state.lightmapState().lightmap()) {
+            setup.useLightmap();
+        }
+        if (state.overlayState().overlay()) {
+            setup.useOverlay();
+        }
+
+        LayeringTransform layeringTransform = state.layeringState().transform();
+        if (layeringTransform != null && layeringTransform != LayeringTransform.NO_LAYERING) {
+            setup.setLayeringTransform(layeringTransform);
+        }
+        setup.setTextureTransform(state.texturingState().transform());
+        if (affectsCrumbling) {
+            setup.affectsCrumbling();
+        }
+        if (sortOnUpload) {
+            setup.sortOnUpload();
+        }
+        if (outline) {
+            setup.setOutline(RenderSetup.OutlineProperty.AFFECTS_OUTLINE);
+        }
+
+        RenderType renderType = RenderType.create(name, setup.createRenderSetup());
+        state.outline(outline);
+        STATES.put(renderType, state);
+        return renderType;
+    }
+
+    private static RenderPipeline buildPipeline(CompositeStateBuilder state, VertexFormat format, PrimitiveTopology topology, String name) {
+        RenderStateShard.ShaderStateShard shaderState = state.shaderState();
+        RenderPipeline vanillaPipeline = shaderState.pipeline();
+        Identifier vertexShader = null;
+        Identifier fragmentShader = null;
+
+        if (vanillaPipeline != null) {
+            vertexShader = vanillaPipeline.getShaders().get(ShaderType.VERTEX);
+            fragmentShader = vanillaPipeline.getShaders().get(ShaderType.FRAGMENT);
+        } else if (shaderState.shaderId() != null) {
+            vertexShader = shaderState.shaderId();
+            fragmentShader = shaderState.shaderId();
+        } else if (shaderState.shaderName() != null) {
+            vertexShader = resolveVanillaShader(shaderState.shaderName());
+            fragmentShader = vertexShader;
+        }
+
+        if (vertexShader == null) {
+            vertexShader = Identifier.withDefaultNamespace("core/entity");
+        }
+        if (fragmentShader == null) {
+            fragmentShader = vertexShader;
+        }
+
+        RenderStateShard.WriteMaskStateShard writeMask = state.writeMaskState();
+        int colorWriteMask = writeMask.color()
+                ? ColorTargetState.WRITE_RED | ColorTargetState.WRITE_GREEN | ColorTargetState.WRITE_BLUE | ColorTargetState.WRITE_ALPHA
+                : ColorTargetState.WRITE_NONE;
+        ColorTargetState colorTargetState = new ColorTargetState(
+                Optional.ofNullable(state.transparencyState().blendFunction()),
+                GpuFormat.RGBA8_UNORM,
+                colorWriteMask
+        );
+
+        RenderStateShard.DepthTestStateShard depthTest = state.depthTestState();
+        CompareOp compareOp = depthTest.depthTest() ? depthTest.compareOp() : CompareOp.ALWAYS_PASS;
+        DepthStencilState depthStencilState = new DepthStencilState(compareOp, writeMask.depth());
+
+        RenderPipeline.Builder builder = RenderPipeline.builder()
+                .withLocation(Veil.veilPath("generated/" + sanitize(name)))
+                .withVertexShader(vertexShader)
+                .withFragmentShader(fragmentShader)
+                .withVertexBinding(0, format)
+                .withPrimitiveTopology(topology)
+                .withCull(state.cullState().cull())
+                .withColorTargetState(colorTargetState)
+                .withDepthStencilState(depthStencilState);
+
+        if (vanillaPipeline != null) {
+            for (BindGroupLayout layout : vanillaPipeline.getBindGroupLayouts()) {
+                builder.withBindGroupLayout(layout);
+            }
+        }
+
+        return builder.build();
+    }
+
+    private static String sanitize(String name) {
+        return name.toLowerCase(Locale.ROOT).replace(':', '/').replace(' ', '_');
+    }
+
+    private static Identifier resolveVanillaShader(String name) {
+        return switch (name) {
+            case "rendertype_entity_translucent_emissive" -> Identifier.withDefaultNamespace("core/entity");
+            case "rendertype_solid", "rendertype_cutout", "rendertype_cutout_mipped", "rendertype_translucent" ->
+                    Identifier.withDefaultNamespace("core/block");
+            case "rendertype_lines" -> Identifier.withDefaultNamespace("core/rendertype_lines");
+            case "rendertype_text" -> Identifier.withDefaultNamespace("core/rendertype_text");
+            default -> Identifier.withDefaultNamespace("core/" + name.replace("rendertype_", ""));
+        };
+    }
+
+    /**
+     * Maps legacy shader names to the pipelines that replaced them.
+     */
+    public static final class Pipelines {
+        private static final Map<String, RenderPipeline> BY_NAME = new LinkedHashMap<>();
+
+        static {
+            BY_NAME.put("rendertype_entity_translucent_emissive", RenderPipelines.ENTITY_TRANSLUCENT_EMISSIVE);
+            BY_NAME.put("rendertype_entity_translucent", RenderPipelines.ENTITY_TRANSLUCENT);
+            BY_NAME.put("rendertype_entity_cutout", RenderPipelines.ENTITY_CUTOUT);
+            BY_NAME.put("rendertype_entity_solid", RenderPipelines.ENTITY_SOLID);
+            BY_NAME.put("rendertype_lines", RenderPipelines.LINES);
+            BY_NAME.put("rendertype_text", RenderPipelines.TEXT);
+        }
+
+        private Pipelines() {
+        }
+
+        public static @Nullable RenderPipeline get(String name) {
+            return BY_NAME.get(name);
+        }
     }
 }

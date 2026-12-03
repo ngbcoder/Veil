@@ -136,8 +136,8 @@ public class Skin implements NativeResource {
         this.render();
         renderType.clearRenderState();
 
-        if (renderType instanceof VeilRenderType.LayeredRenderType layeredRenderType) {
-            for (RenderType layer : layeredRenderType.getLayers()) {
+        if (VeilRenderType.isLayered(renderType)) {
+            for (RenderType layer : VeilRenderType.getLayers(renderType)) {
                 layer.setupRenderState();
                 this.render();
                 layer.clearRenderState();

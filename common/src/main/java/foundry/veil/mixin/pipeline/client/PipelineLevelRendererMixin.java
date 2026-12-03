@@ -175,23 +175,18 @@ public abstract class PipelineLevelRendererMixin implements LevelRendererExtensi
     @Override
     public void veil$drawBlockLayer(RenderType renderType, double x, double y, double z, Matrix4fc frustum, Matrix4fc projection) {
         RenderSystem.assertOnRenderThread();
-
-        while (renderType instanceof VeilRenderType.RenderTypeWrapper wrapper) {
-            renderType = wrapper.get();
-        }
-
         if (renderType == null) {
             return;
         }
 
-        if (renderType instanceof VeilRenderType.LayeredRenderType layeredRenderType) {
+        if (VeilRenderType.isLayered(renderType)) {
             ProfilerFiller profiler = this.minecraft.getProfiler();
 
             this.veil$tempFrustum.set(frustum);
             this.veil$tempProjection.set(projection);
             Window window = this.minecraft.getWindow();
 
-            RenderType[] layers = layeredRenderType.getLayers();
+            RenderType[] layers = VeilRenderType.getLayers(renderType);
             boolean rendered = false;
 
             profiler.push("render_" + VeilRenderType.getName(renderType));
@@ -303,15 +298,11 @@ public abstract class PipelineLevelRendererMixin implements LevelRendererExtensi
 
     @Inject(method = "renderSectionLayer", at = @At("TAIL"))
     public void renderExtraSectionLayers(RenderType renderType, double x, double y, double z, Matrix4f frustrumMatrix, Matrix4f projectionMatrix, CallbackInfo ci) {
-        while (renderType instanceof VeilRenderType.RenderTypeWrapper wrapper) {
-            renderType = wrapper.get();
-        }
-
-        if (!(renderType instanceof VeilRenderType.LayeredRenderType layeredRenderType)) {
+        if (!VeilRenderType.isLayered(renderType)) {
             return;
         }
 
-        for (RenderType layer : layeredRenderType.getLayers()) {
+        for (RenderType layer : VeilRenderType.getLayers(renderType)) {
             this.renderSectionLayer(layer, x, y, z, frustrumMatrix, projectionMatrix);
         }
     }

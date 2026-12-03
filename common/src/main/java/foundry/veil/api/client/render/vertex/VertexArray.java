@@ -404,10 +404,6 @@ public abstract class VertexArray implements NativeResource {
      * {@link #bind()} must be called before this.
      */
     public void drawWithRenderType(RenderType renderType) {
-        while (renderType instanceof VeilRenderType.RenderTypeWrapper wrapper) {
-            renderType = wrapper.get();
-        }
-
         if (renderType == null) {
             return;
         }
@@ -416,8 +412,8 @@ public abstract class VertexArray implements NativeResource {
         this.draw();
         this.clear(renderType);
 
-        if (renderType instanceof VeilRenderType.LayeredRenderType layeredRenderType) {
-            for (RenderType layer : layeredRenderType.getLayers()) {
+        if (VeilRenderType.isLayered(renderType)) {
+            for (RenderType layer : VeilRenderType.getLayers(renderType)) {
                 this.setup(layer);
                 this.draw();
                 this.clear(layer);
@@ -434,10 +430,6 @@ public abstract class VertexArray implements NativeResource {
      * @param instances The number of instances to draw
      */
     public void drawInstancedWithRenderType(RenderType renderType, int instances) {
-        while (renderType instanceof VeilRenderType.RenderTypeWrapper wrapper) {
-            renderType = wrapper.get();
-        }
-
         if (renderType == null) {
             return;
         }
@@ -446,8 +438,8 @@ public abstract class VertexArray implements NativeResource {
         this.drawInstanced(instances);
         this.clear(renderType);
 
-        if (renderType instanceof VeilRenderType.LayeredRenderType layeredRenderType) {
-            for (RenderType layer : layeredRenderType.getLayers()) {
+        if (VeilRenderType.isLayered(renderType)) {
+            for (RenderType layer : VeilRenderType.getLayers(renderType)) {
                 this.setup(layer);
                 this.drawInstanced(instances);
                 this.clear(layer);
@@ -468,10 +460,6 @@ public abstract class VertexArray implements NativeResource {
      * @param stride    The stride between commands or <code>0</code> if they are tightly packed
      */
     public void drawIndirectWithRenderType(RenderType renderType, long indirect, int drawCount, int stride) {
-        while (renderType instanceof VeilRenderType.RenderTypeWrapper wrapper) {
-            renderType = wrapper.get();
-        }
-
         if (renderType == null) {
             return;
         }
@@ -480,8 +468,8 @@ public abstract class VertexArray implements NativeResource {
         this.drawIndirect(indirect, drawCount, stride);
         this.clear(renderType);
 
-        if (renderType instanceof VeilRenderType.LayeredRenderType layeredRenderType) {
-            for (RenderType layer : layeredRenderType.getLayers()) {
+        if (VeilRenderType.isLayered(renderType)) {
+            for (RenderType layer : VeilRenderType.getLayers(renderType)) {
                 this.setup(layer);
                 this.drawIndirect(indirect, drawCount, stride);
                 this.clear(layer);

@@ -1,14 +1,14 @@
 package foundry.veil.api.client.render.rendertype.layer;
 
-import com.mojang.renderpearl.backend.opengl.GlStateManager;
 import com.mojang.serialization.MapCodec;
 import foundry.veil.api.client.registry.RenderTypeLayerRegistry;
+import foundry.veil.api.client.render.rendertype.RenderStateShard;
 import foundry.veil.api.client.render.rendertype.VeilRenderType;
 import foundry.veil.api.client.render.rendertype.VeilRenderTypeBuilder;
 
-public record ColorLogicLayer(LayerTemplateValue<GlStateManager.LogicOp> operation) implements RenderTypeLayer {
+public record ColorLogicLayer(LayerTemplateValue<RenderStateShard.ColorLogicStateShard.LogicOp> operation) implements RenderTypeLayer {
 
-    public static final MapCodec<ColorLogicLayer> CODEC = LayerTemplateValue.enumCodec(GlStateManager.LogicOp.class)
+    public static final MapCodec<ColorLogicLayer> CODEC = LayerTemplateValue.enumCodec(RenderStateShard.ColorLogicStateShard.LogicOp.class)
             .fieldOf("operation")
             .xmap(ColorLogicLayer::new, ColorLogicLayer::operation);
 

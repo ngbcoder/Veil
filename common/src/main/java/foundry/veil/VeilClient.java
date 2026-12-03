@@ -70,7 +70,7 @@ public class VeilClient {
         PropertyModifierRegistry.bootstrap();
     }
 
-    private static String getOutputName(RenderType.CompositeRenderType renderType) {
+    private static String getOutputName(RenderType renderType) {
         return VeilRenderType.getName(VeilRenderType.getShards(renderType).outputState());
     }
 

@@ -85,8 +85,8 @@ public class DirectionalLightRenderer implements DDALightRenderer<DirectionalLig
         this.vertexArray.setup(renderType);
         this.render();
         this.vertexArray.clear(renderType);
-        if (renderType instanceof VeilRenderType.LayeredRenderType layeredRenderType) {
-            for (RenderType layer : layeredRenderType.getLayers()) {
+        if (VeilRenderType.isLayered(renderType)) {
+            for (RenderType layer : VeilRenderType.getLayers(renderType)) {
                 this.vertexArray.setup(layer);
                 this.render();
                 this.vertexArray.clear(layer);
